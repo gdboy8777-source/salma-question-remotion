@@ -1,0 +1,33 @@
+{
+  "name": "salma-question-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "সালমার প্রশ্ন — a code-based 2D animated video (Remotion / SVG), narrated in Bangla",
+  "scripts": {
+    "align": "tsx scripts/align.ts",
+    "check": "tsx scripts/check.ts",
+    "sfx": "tsx scripts/sfx.ts",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts SalmaQuestion out/salma-question.mp4",
+    "typecheck": "tsc --noEmit",
+    "stills": "tsx scripts/stills.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/noise": "4.0.549",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "remotion": "4.0.549",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3",
+    "sharp": "^0.34.0"
+  }
+}

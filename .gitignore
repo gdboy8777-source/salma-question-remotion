@@ -1,0 +1,6 @@
+node_modules
+out
+public/sfx.wav
+dist
+*.log
+.DS_Store
