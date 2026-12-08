@@ -220,6 +220,7 @@ export type Action =
   | { t: "wait"; frames: number }
   | { t: "gesture"; who: string; g: GestureName; dur?: number; pointAt?: string }
   | { t: "cue"; off?: number }
+  | { t: "bg"; actions: Action[] }
   | { t: "par"; actions: Action[] }
   | { t: "seq"; actions: Action[] };
 

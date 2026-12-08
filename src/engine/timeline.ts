@@ -594,7 +594,7 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}):
     }
   };
 
-  const doA = (a: Action, t: number): number => {
+  const doRaw = (a: Action, t: number): number => {
     switch (a.t) {
       case "narrate": {
         const cue = audio?.cues[cueIdx++];
@@ -954,6 +954,11 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}):
       }
       case "wait":
         return t + a.frames;
+      case "bg": {
+        // acting that runs alongside the audio without holding the script clock (each actor still finishes its own chain first)
+        doA({ t: "par", actions: a.actions }, t);
+        return t;
+      }
       case "cue": {
         const c = audio?.cues[cueIdx];
         return c ? Math.max(t, c.start + (a.off ?? 0)) : t;
@@ -988,7 +993,22 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}):
     }
   };
 
-  let t = 12;
+  // per-actor "busy until": an actor never starts a new movement before the previous one is over
+  const busy: Record<string, number> = {};
+  const whoOf = (a: Action): string[] => {
+    if (a.t === "give") return [a.from, a.to];
+    if (a.t === "walk" || a.t === "enter" || a.t === "sit" || a.t === "stand" || a.t === "take" || a.t === "put" || a.t === "use" || a.t === "eat" || a.t === "write" || a.t === "door" || a.t === "drop") return [a.who];
+    return [];
+  };
+  const doA = (a: Action, t: number): number => {
+    const ws = whoOf(a);
+    const t0 = ws.length ? Math.max(t, ...ws.map((w) => busy[w] ?? 0)) : t;
+    const r = doRaw(a, t0);
+    for (const w of ws) busy[w] = Math.max(busy[w] ?? 0, r);
+    return r;
+  };
+
+  let t = audio ? 2 : 12;
   for (const b of story.beats) t = doA(b, t);
   const duration = Math.max(t + 44, audio?.durationFrames ?? 0);
   if (audio && cueIdx < audio.cues.length) issues.push({ level: "warn", msg: `অডিওতে ${audio.cues.length - cueIdx}টি বাড়তি বাক্য-অংশ আছে, স্ক্রিপ্টে নেই` });

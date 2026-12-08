@@ -16,11 +16,12 @@ const seq = (...actions: Action[]): Action => ({ t: "seq", actions });
 const wait = (frames: number): Action => ({ t: "wait", frames });
 
 /** narration unit; optional acting that starts exactly when the narrator starts the sentence */
-const N = (text: string, ...acts: Action[]): Action => (acts.length ? seq(cue(), par(...acts, { t: "narrate", text })) : { t: "narrate", text });
+const bg = (...actions: Action[]): Action => ({ t: "bg", actions });
+const N = (text: string, ...acts: Action[]): Action => (acts.length ? seq(cue(), bg(...acts), { t: "narrate", text }) : { t: "narrate", text });
 /** spoken line; optional acting that starts a moment before the line */
 const S = (who: string, to: string | string[], text: string, x: X = {}, ...acts: Action[]): Action => {
   const line: Action = { t: "say", who, to, text, ...x };
-  return acts.length ? seq(cue(-10), par(line, ...acts)) : line;
+  return acts.length ? seq(cue(-10), bg(...acts), line) : line;
 };
 
 const enter = (who: string, from: string, to: string | { near: string; gap?: number }): Action => ({ t: "enter", who, from, to });
@@ -107,7 +108,7 @@ export const CHAPTERS: Story[] = [
     [R("rafiq", "rafiqPanjabi", "front-counter", [], true), R("seller", "chaiwala", "counter"), R("reader", "uncle", "bench-R", ["newspaper"])],
     [
       N("বাইরে থেকে রফিককে সবাই ভালো মানুষই জানত।", enter("rafiq", "left", "front-counter"), emo("rafiq", "happy"), g("seller", "wave", 60), emo("seller", "happy")),
-      N("মসজিদে যেত, মানুষের সঙ্গে মিষ্টি করে কথা বলত।", { t: "take", who: "seller", prop: "cup", from: "cups" }, give("seller", "rafiq", "cup", "none"), g("rafiq", "talk", 90), emo("rafiq", "happy"), react("reader", "nod", 30)),
+      N("মসজিদে যেত, মানুষের সঙ্গে মিষ্টি করে কথা বলত।", seq({ t: "take", who: "seller", prop: "cup", from: "cups" }, give("seller", "rafiq", "cup", "none")), g("rafiq", "talk", 90), emo("rafiq", "happy"), react("reader", "nod", 30)),
       wait(24),
     ],
     FLASH,
@@ -187,12 +188,12 @@ export const CHAPTERS: Story[] = [
     "courtyard",
     [R("shashuri", "shashuri", "pidi"), R("rafiq", "rafiqHome", "yard-center"), R("salma", "salma", "kitchen")],
     [
-      N("এরপর রফিক তার মায়ের কাছে গিয়ে বলল, আমি নাকি অন্য পুরুষের সঙ্গে কথা বলি, তার ফোন ঘাঁটি, তাকে শান্তিতে থাকতে দিই না।", walk("rafiq", { near: "shashuri", gap: 190 }), g("rafiq", "explain", 150), emo("rafiq", "irritated"), emo("shashuri", "suspicious"), emo("salma", "sad"), look("salma", "rafiq", 120)),
-      N("শাশুড়ি আমাকে ডেকে বললেন,", g("shashuri", "beckon", 50), walk("salma", { near: "shashuri", gap: 250 })),
+      N("এরপর রফিক তার মায়ের কাছে গিয়ে বলল, আমি নাকি অন্য পুরুষের সঙ্গে কথা বলি, তার ফোন ঘাঁটি, তাকে শান্তিতে থাকতে দিই না।", walk("rafiq", { near: "shashuri", gap: 200 }), g("rafiq", "explain", 150), emo("rafiq", "irritated"), emo("shashuri", "suspicious"), emo("salma", "sad"), look("salma", "rafiq", 120)),
+      N("শাশুড়ি আমাকে ডেকে বললেন,", g("shashuri", "beckon", 50), walk("rafiq", "yard-right"), walk("salma", { near: "shashuri", gap: 260 })),
       S("shashuri", "salma", "সংসার করতে হইলে স্বামীর ওপর সন্দেহ করা যায় না।", { emo: "grumpy", g: "point", pointAt: "salma" }),
       N("আমি বললাম,"),
       S("salma", "shashuri", "সন্দেহ করতেছি না, শুধু প্রশ্ন করছি।", { emo: "worried", g: "open" }),
-      N("কিন্তু কেউ আমার কথা শুনল না।", react("shashuri", "shake", 30), emo("shashuri", "grumpy"), walk("rafiq", "yard-right"), emo("salma", "sad"), react("salma", "sigh", 30)),
+      N("কিন্তু কেউ আমার কথা শুনল না।", react("shashuri", "shake", 30), emo("shashuri", "grumpy"), emo("rafiq", "irritated"), emo("salma", "sad"), react("salma", "sigh", 30)),
       wait(16),
     ],
     AFTERNOON,
@@ -236,13 +237,14 @@ export const CHAPTERS: Story[] = [
     "courtyard",
     [R("salma", "salma", "door-step", ["phone"]), R("rafiq", "rafiqHome", "yard-center"), R("tuli", "tuli", "kitchen"), R("bhai", "bhai", "yard-right", [], true)],
     [
-      N("আমি আর তর্ক করলাম না। বড় ভাইকে ফোন দিলাম।", emo("salma", "restrained-anger"), walk("rafiq", "kitchen"), emo("rafiq", "irritated")),
-      N("ভাই এসে আমাকে আর তুলিকে বাপের বাড়ি নিয়ে গেল।", enter("bhai", "left", { near: "salma", gap: 230 }), walk("tuli", { near: "salma", gap: 150 }), emo("bhai", "worried")),
-      N("যাওয়ার সময় রফিক বলল,", walk("rafiq", "yard-center"), walk("salma", "yard-right"), walk("tuli", { near: "bhai", gap: 140 })),
+      N("আমি আর তর্ক করলাম না। বড় ভাইকে ফোন দিলাম।", emo("salma", "restrained-anger"), emo("rafiq", "irritated"), g("rafiq", "fold", 90)),
+      N("ভাই এসে আমাকে আর তুলিকে বাপের বাড়ি নিয়ে গেল।", enter("bhai", "left", { near: "salma", gap: 240 }), walk("tuli", { near: "salma", gap: 170 }), emo("bhai", "worried")),
+      N("যাওয়ার সময় রফিক বলল,", look("rafiq", "salma", 80), emo("rafiq", "angry")),
       S("rafiq", "salma", "মানুষের কাছে আমার বদনাম করবি?", { emo: "angry", g: "point", pointAt: "salma" }),
       N("আমি বললাম,", look("salma", "rafiq", 80)),
-      S("salma", "rafiq", "আমি মিথ্যা বলব না, সত্যিটাও লুকামু না।", { emo: "restrained-anger", g: "chest" }, par(walk("bhai", "exit:right"), walk("tuli", "exit:right"))),
-      walk("salma", "exit:right"),
+      S("salma", "rafiq", "আমি মিথ্যা বলব না, সত্যিটাও লুকামু না।", { emo: "restrained-anger", g: "chest" }),
+      bg(walk("bhai", "exit:left"), walk("tuli", "exit:left"), walk("salma", "exit:left")),
+      wait(60),
     ],
     DUSK,
     "প্রস্থান — মাথা উঁচু করে"
@@ -252,7 +254,7 @@ export const CHAPTERS: Story[] = [
     "চলার পথ",
     "lane",
     [R("bhai", "bhai", "lane-R", [], true), R("salma", "salma", "table-far", ["bag"], true), R("tuli", "tuli", "by-table", [], true)],
-    [N("বাপের বাড়িতে গিয়ে ভাবছিলাম, ছয় বছরের সংসারে এমন কী কমতি ছিল যে রফিক আরেকজনের কাছে গোপনে গেল?", par(enter("bhai", "left", "lane-R"), seq(wait(14), enter("salma", "left", "table-far")), seq(wait(26), enter("tuli", "left", "by-table"))), emo("salma", "sad")), wait(20)],
+    [N("বাপের বাড়িতে গিয়ে ভাবছিলাম, ছয় বছরের সংসারে এমন কী কমতি ছিল যে রফিক আরেকজনের কাছে গোপনে গেল?", par(enter("bhai", "left", "lane-R"), seq(wait(45), enter("salma", "left", "table-far")), seq(wait(85), enter("tuli", "left", "by-table"))), emo("salma", "sad")), wait(20)],
     COOL,
     "গলিপথে ভাইয়ের সঙ্গে সালমা ও তুলি"
   ),
@@ -260,7 +262,7 @@ export const CHAPTERS: Story[] = [
     "c15-why",
     "কেন",
     "courtyard",
-    [R("salma", "salma", "yard-center"), R("maa", "maa", "pidi"), R("tuli", "tuli", "door-step")],
+    [R("salma", "salma", "yard-center"), R("maa", "maa", "pidi"), R("tuli", "tuli", "yard-right")],
     [
       N("নিজের কোনো কষ্ট থাকলে সে আমারে বলতে পারত।", emo("salma", "sad"), g("salma", "open", 70), look("maa", "salma", 90), emo("maa", "worried")),
       N("কিন্তু সে কথা না বলে আমার চরিত্র নিয়েই প্রশ্ন তুলল।", emo("salma", "restrained-anger"), react("salma", "shake", 30), walk("tuli", { near: "salma", gap: 150 })),
@@ -275,7 +277,7 @@ export const CHAPTERS: Story[] = [
     "c16-call-rings",
     "অচেনা নম্বর",
     "courtyard",
-    [R("salma", "salma", "yard-center", ["phone"]), R("maa", "maa", "pidi"), R("tuli", "tuli", "door-step")],
+    [R("salma", "salma", "yard-center", ["phone"]), R("maa", "maa", "pidi"), R("tuli", "tuli", "yard-right")],
     [
       N("এর কয়েক দিন পর অচেনা নম্বর থেকে ফোন এল।", emo("salma", "surprised"), look("salma", "door", 40), look("maa", "salma", 60)),
       N("এক নারী জিজ্ঞেস করলেন,", emo("salma", "nervous"), g("salma", "fidget", 50)),
@@ -365,7 +367,7 @@ export const CHAPTERS: Story[] = [
     "c26-meeting-1",
     "দুই পরিবারের বৈঠক",
     "flat",
-    [R("elder", "murubbi", "sofa-L"), R("shashuri", "shashuri", "sofa-M"), R("rafiq", "rafiqPanjabi", "sofa-R"), R("bhai", "bhai", "mid"), R("salma", "salma", "by-tv", ["phone"])],
+    [R("elder", "murubbi", "sofa-L"), R("shashuri", "shashuri", "kitchen-door"), R("rafiq", "rafiqPanjabi", "sofa-R"), R("bhai", "bhai", "by-tv"), R("salma", "salma", "mid", ["phone"])],
     [
       N("কয়েক দিন পর দুই পরিবারের বড়রা বসল। রফিকও ছিল।", emo("elder", "neutral"), emo("rafiq", "irritated")),
       N("শুরুতেই সে বলল, আমি নাকি সংসার ভাঙতে চাই, তাই অন্য মেয়েকে দিয়ে মিথ্যা কথা বলাচ্ছি।", emo("rafiq", "angry"), g("rafiq", "point", 100, "salma"), look("elder", "rafiq", 80), look("shashuri", "salma", 80)),
@@ -380,12 +382,12 @@ export const CHAPTERS: Story[] = [
     "c27-meeting-2",
     "ভুল নাকি অপরাধ",
     "flat",
-    [R("elder", "murubbi", "sofa-L"), R("shashuri", "shashuri", "sofa-M"), R("rafiq", "rafiqPanjabi", "sofa-R"), R("bhai", "bhai", "mid"), R("salma", "salma", "by-tv")],
+    [R("elder", "murubbi", "sofa-L"), R("shashuri", "shashuri", "kitchen-door"), R("rafiq", "rafiqPanjabi", "sofa-R"), R("bhai", "bhai", "by-tv"), R("salma", "salma", "mid")],
     [
       N("তার মা বললেন,", g("shashuri", "talk", 40)),
       S("shashuri", "salma", "পুরুষ মানুষের একটু-আধটু ভুল হইতেই পারে।", { emo: "grumpy", g: "explain" }),
       S("shashuri", "salma", "সংসার করতে গেলে মেয়েদের অনেক কিছু সহ্য করতে হয়।", { emo: "grumpy", g: "point", pointAt: "salma" }),
-      N("আমি বললাম,", walk("salma", { near: "rafiq", gap: 460 }), emo("salma", "restrained-anger")),
+      N("আমি বললাম,", emo("salma", "restrained-anger")),
       S("salma", ["shashuri", "elder"], "ভুল একবার হইতে পারে।", { emo: "restrained-anger", g: "explain" }),
       S("salma", ["shashuri", "elder"], "কিন্তু মাসের পর মাস মিথ্যা বলা, আর নিজের দোষ ঢাকতে বউয়ের চরিত্রে দাগ লাগানো কি ভুল?", { emo: "angry", g: "open" }),
       S("salma", ["rafiq", "elder"], "আমি প্রশ্ন করছি, আর সে আমারে অপরাধী বানাইছে।", { emo: "angry", g: "point", pointAt: "rafiq" }),
@@ -402,9 +404,9 @@ export const CHAPTERS: Story[] = [
     "c28-meeting-3",
     "সালমার শর্ত",
     "flat",
-    [R("elder", "murubbi", "sofa-L"), R("shashuri", "shashuri", "sofa-M"), R("rafiq", "rafiqPanjabi", "sofa-R"), R("bhai", "bhai", "mid"), R("salma", "salma", "by-tv")],
+    [R("elder", "murubbi", "sofa-L"), R("shashuri", "shashuri", "kitchen-door"), R("rafiq", "rafiqPanjabi", "sofa-R"), R("bhai", "bhai", "by-tv"), R("salma", "salma", "mid")],
     [
-      N("সেদিনই আমি তালাকের সিদ্ধান্ত নিই নাই। আবার সব ভুলে তার কাছে ফিরেও যাই নাই।", emo("salma", "neutral"), g("salma", "open", 90), walk("salma", { near: "rafiq", gap: 480 })),
+      N("সেদিনই আমি তালাকের সিদ্ধান্ত নিই নাই। আবার সব ভুলে তার কাছে ফিরেও যাই নাই।", emo("salma", "neutral"), g("salma", "open", 90)),
       N("আমি বললাম, তুলি আমার সঙ্গে থাকবে।", g("salma", "chest", 60), emo("salma", "restrained-anger"), react("bhai", "nod", 26)),
       N("রফিক যদি সত্যিই সংসার বাঁচাতে চায়, তবে ওই সম্পর্ক শেষ করতে হবে, নিজের মিথ্যা স্বীকার করতে হবে, আর কথায় নয়, কাজে প্রমাণ করতে হবে যে সে বদলাতে চায়।", g("salma", "count", 200), look("rafiq", "salma", 80), emo("rafiq", "embarrassed"), react("elder", "nod", 30)),
       N("শুধু কান্না করে ক্ষমা চাইলে ভাঙা বিশ্বাস ফেরত আসে না।", g("salma", "explain", 80), emo("salma", "sad"), react("shashuri", "sigh", 30)),
@@ -422,7 +424,7 @@ export const CHAPTERS: Story[] = [
     [R("salma", "salma", "door-step"), R("tuli", "tuli", "yard-center"), R("rafiq", "rafiqHome", "yard-right", ["doll"], true)],
     [
       N("কয়েক সপ্তাহ পর রফিক মেয়েকে দেখতে এল। তুলির জন্য একটা পুতুল এনেছিল।", enter("rafiq", "right", "yard-right"), emo("rafiq", "forced-smile"), emo("tuli", "surprised")),
-      N("তুলি বাবাকে দেখে দৌড়ে গেল, আর আমি দূর থেকে দাঁড়িয়ে রইলাম।", walk("tuli", { near: "rafiq", gap: 120 }), emo("tuli", "joy"), emo("salma", "restrained-anger"), g("salma", "fold", 120)),
+      N("তুলি বাবাকে দেখে দৌড়ে গেল, আর আমি দূর থেকে দাঁড়িয়ে রইলাম।", walk("tuli", { near: "rafiq", gap: 210 }), emo("tuli", "joy"), emo("salma", "restrained-anger"), g("salma", "fold", 120)),
       wait(4),
       give("rafiq", "tuli", "doll", "none"),
       N("যাওয়ার সময় রফিক বলল,", walk("rafiq", { near: "salma", gap: 400 }), emo("rafiq", "sad")),
