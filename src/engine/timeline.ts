@@ -499,8 +499,9 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}):
 
   const resolveDest = (who: string, to: string | { near: string; gap?: number }): { pt: Pt; spot: Spot | null } | null => {
     if (typeof to === "string" && to.startsWith("exit:")) {
-      const ent = scene.entrances[to.slice(5)];
-      if (ent) return { pt: { ...ent }, spot: null };
+      const [nm, dy] = to.slice(5).split(":");
+      const ent = scene.entrances[nm];
+      if (ent) return { pt: { x: ent.x, y: dy ? clampY(Number(dy)) : ent.y }, spot: null };
       issues.push({ level: "error", msg: `walk: \"${to}\" নামে প্রস্থানপথ নেই` });
       return null;
     }
