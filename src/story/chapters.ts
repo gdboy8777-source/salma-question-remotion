@@ -424,9 +424,7 @@ export const CHAPTERS: Story[] = [
     [R("salma", "salma", "door-step"), R("tuli", "tuli", "yard-right"), R("rafiq", "rafiqHome", "yard-center", ["doll"], true)],
     [
       N("কয়েক সপ্তাহ পর রফিক মেয়েকে দেখতে এল। তুলির জন্য একটা পুতুল এনেছিল।", enter("rafiq", "left", "yard-center"), emo("rafiq", "forced-smile"), emo("tuli", "surprised")),
-      N("তুলি বাবাকে দেখে দৌড়ে গেল, আর আমি দূর থেকে দাঁড়িয়ে রইলাম।", walk("tuli", { near: "rafiq", gap: 300 }), emo("tuli", "joy"), emo("salma", "restrained-anger"), g("salma", "fold", 120)),
-      wait(4),
-      give("rafiq", "tuli", "doll", "giver"),
+      N("তুলি বাবাকে দেখে দৌড়ে গেল, আর আমি দূর থেকে দাঁড়িয়ে রইলাম।", seq(walk("tuli", { near: "rafiq", gap: 300 }), give("rafiq", "tuli", "doll", "giver")), emo("tuli", "joy"), emo("salma", "restrained-anger"), g("salma", "fold", 120)),
       N("যাওয়ার সময় রফিক বলল,", walk("rafiq", { near: "salma", gap: 400 }), emo("rafiq", "sad")),
       S("rafiq", "salma", "সালমা, আরেকবার সুযোগ দে।", { emo: "sad", g: "open" }),
       N("আমি বললাম,", emo("salma", "neutral")),
