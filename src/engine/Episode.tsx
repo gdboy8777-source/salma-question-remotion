@@ -11,6 +11,13 @@ import { FONT } from "./fonts";
 import { BUBBLE_FONT_PX, NAME_PX, PlacedBubble, layoutBubbles, textInset } from "./bubbles";
 import { FPS, H, W } from "./consts";
 
+/** interpolate() that never throws: a too-short window gets its input range repaired (strictly increasing). */
+const si = (f: number, input: number[], output: number[], opts?: Parameters<typeof interpolate>[3]) => {
+  const inp = input.slice();
+  for (let i = 1; i < inp.length; i++) if (!(inp[i] > inp[i - 1])) inp[i] = inp[i - 1] + 0.01;
+  return interpolate(f, inp, output, opts);
+};
+
 export { FPS, H, W };
 
 export type EpisodeProps = {
@@ -51,10 +58,10 @@ const BubbleSvg: React.FC<{ b: PlacedBubble; tl: Timeline; f: number }> = ({ b, 
   const { appear, vanish } = bubbleWindow(tl, line);
   const color = tl.cast.find((c) => c.id === b.who)!.spec.color;
   const pop = spring({ frame: f - appear, fps: FPS, config: { damping: 11, stiffness: 190, mass: 0.6 } });
-  const out = interpolate(f, [line.end + 2, vanish], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) });
+  const out = si(f, [line.end + 2, vanish], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) });
   const scale = (0.45 + pop * 0.55) * (0.92 + out * 0.08);
   const words = b.lines.join(" ").split(" ");
-  const prog = interpolate(f, [line.start, line.start + (line.end - line.start) * 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const prog = si(f, [line.start, line.start + (line.end - line.start) * 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const shown = Math.ceil(prog * words.length);
   let wi = 0;
   const { tail } = b;
@@ -115,7 +122,7 @@ export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, ha
   };
 
   const boilId = `boil-${Math.floor(f / 3) % 3}`;
-  const fade = interpolate(f, [0, Math.max(1, fadeIn)], [0, 1], { extrapolateRight: "clamp" }) * interpolate(f, [tl.duration - fadeOut, tl.duration - 1], [1, 0], { extrapolateLeft: "clamp" });
+  const fade = si(f, [0, Math.max(1, fadeIn)], [0, 1], { extrapolateRight: "clamp" }) * si(f, [tl.duration - fadeOut, tl.duration - 1], [1, 0], { extrapolateLeft: "clamp" });
 
   // props resting on tables / the floor, sorted into the depth list (a cup on a counter stays in front of the counter)
   const surfaceItems = fd.props.map((p) => {
@@ -246,8 +253,8 @@ export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, ha
               bottom: 46,
               display: "flex",
               justifyContent: "center",
-              opacity: interpolate(f, [fd.narr.f0, fd.narr.f0 + 10, fd.narr.f1 - 10, fd.narr.f1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-              transform: `translateY(${interpolate(f, [fd.narr.f0, fd.narr.f0 + 12], [18, 0], { extrapolateRight: "clamp" })}px)`,
+              opacity: si(f, (() => { const a = fd.narr.f0, b = fd.narr.f1, m = Math.min(10, Math.max(1, Math.floor((b - a) / 2))); return [a, a + m, b - m, b]; })(), [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+              transform: `translateY(${si(f, [fd.narr.f0, fd.narr.f0 + 12], [18, 0], { extrapolateRight: "clamp" })}px)`,
             }}
           >
             <div style={{ background: "rgba(24,16,30,0.82)", color: "#fff3df", border: "3px solid #e3a83b", borderRadius: 18, padding: "12px 30px", fontSize: 36, fontWeight: 600, lineHeight: 1.45, textAlign: "center", maxWidth: 1500 }}>

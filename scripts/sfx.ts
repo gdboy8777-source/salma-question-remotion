@@ -317,9 +317,9 @@ for (let i = 0; i + 12000 <= N; i += 12000) {
   }
 }
 const aRms = Math.sqrt(aSum / Math.max(1, aCnt));
-const RATIO = 9; // voice RMS ÷ SFX RMS
+const RATIO = 12; // voice RMS ÷ SFX RMS
 const scale = nRms / RATIO / aRms;
-const limit = nPeak / 7; // peak ceiling: SFX never louder than 1/7 of the voice's peak
+const limit = nPeak / 10; // peak ceiling: SFX never louder than 1/10 of the voice's peak
 let outPeak = 0;
 const pcm = Buffer.alloc(N * 2 + 44);
 for (let i = 0; i < N; i++) {
