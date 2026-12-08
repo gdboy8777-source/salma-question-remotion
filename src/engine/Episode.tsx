@@ -29,6 +29,9 @@ export type EpisodeProps = {
   debug: boolean;
   fadeIn?: number;
   fadeOut?: number;
+  /** still-frame / thumbnail use: fixed camera instead of the automatic director */
+  camOverride?: { cx: number; cy: number; z: number };
+  hideNarr?: boolean;
 };
 
 function handheldAt(tl: Timeline, f: number, i: number) {
@@ -101,10 +104,10 @@ const BubbleSvg: React.FC<{ b: PlacedBubble; tl: Timeline; f: number }> = ({ b, 
 };
 
 /** one rendered frame – a pure function of (timeline, frame), so renderer, QA and still-frame inspection all agree */
-export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, handheld, bubbles, boil, grain, debug, fadeIn = 10, fadeOut = 16 }) => {
+export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, handheld, bubbles, boil, grain, debug, fadeIn = 10, fadeOut = 16, camOverride, hideNarr }) => {
   const scene = tl.scene;
   const fd: FrameData = frameOf(tl, f);
-  const cam = cameraAt(tl, f);
+  const cam = camOverride ?? cameraAt(tl, f);
   const hd = handheldAt(tl, f, handheld);
   const z = cam.z * hd.zoom;
 
@@ -244,7 +247,7 @@ export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, ha
           </svg>
         )}
 
-        {fd.narr && (
+        {fd.narr && !hideNarr && (
           <div
             style={{
               position: "absolute",
