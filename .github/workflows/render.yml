@@ -130,7 +130,7 @@ jobs:
           mkdir -p dist
           # narration starts 18 frames (0.6 s) in; SFX bed is already placed on the global timeline.
           ffmpeg -y -i picture.mp4 -i public/narration.wav -i public/sfx.wav \
-            -filter_complex "[1:a]adelay=600|600,volume=1.0[n];[2:a]volume=1.0[s];[n][s]amix=inputs=2:normalize=0:duration=longest[a]" \
+            -filter_complex "[1:a]adelay=600:all=1,aresample=48000,volume=1.0[n];[2:a]aresample=48000,volume=1.0[s];[n][s]amix=inputs=2:normalize=0:duration=longest,aformat=channel_layouts=stereo[a]" \
             -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart dist/salma-question.mp4
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=nw=1 dist/salma-question.mp4 | tee out/probe.txt
           ffmpeg -hide_banner -i dist/salma-question.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a out/probe.txt

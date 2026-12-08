@@ -39,8 +39,8 @@ const R = (id: string, arch: string, spot: string, props: PropKind[] = [], hidde
 
 // colour grades ---------------------------------------------------------------
 const AFTERNOON = { warm: "rgba(255,196,120,0.16)", dark: 0.3 };
-const DUSK = { warm: "rgba(255,150,90,0.20)", dark: 0.42 };
-const NIGHT = { warm: "rgba(80,100,190,0.32)", dark: 0.66 };
+const DUSK = { warm: "rgba(255,150,90,0.20)", dark: 0.42, tint: "rgb(244,206,178)" };
+const NIGHT = { warm: "rgba(80,100,190,0.32)", dark: 0.66, tint: "rgb(122,134,196)" };
 const COOL = { warm: "rgba(190,215,240,0.14)", dark: 0.36 };
 const FLASH = { warm: "rgba(255,226,170,0.18)", dark: 0.18 };
 
@@ -310,10 +310,10 @@ export const CHAPTERS: Story[] = [
     "c22-lies-flashback",
     "অথচ সেই সময়ে",
     "courtyard",
-    [R("rafiq", "rafiqHome", "yard-center", ["money", "bag"]), R("salma", "salma", "door-step"), R("maa", "maa", "pidi")],
+    [R("rafiq", "rafiqHome", "yard-center", ["money", "bag"]), R("salma", "salma", "kitchen"), R("maa", "maa", "pidi")],
     [
-      N("অথচ ওই সময়েই সে আমার সঙ্গে তুলির স্কুলের খরচ নিয়ে কথা বলেছে,", walk("rafiq", { near: "salma", gap: 220 }), g("rafiq", "explain", 80), emo("rafiq", "happy"), emo("salma", "happy")),
-      N("আমার মায়ের ওষুধ কিনে দিয়েছে,", seq(give("rafiq", "salma", "money", "none"), walk("rafiq", { near: "maa", gap: 190 }))),
+      N("অথচ ওই সময়েই সে আমার সঙ্গে তুলির স্কুলের খরচ নিয়ে কথা বলেছে,", walk("rafiq", { near: "salma", gap: 260 }), g("rafiq", "explain", 80), emo("rafiq", "happy"), emo("salma", "happy")),
+      N("আমার মায়ের ওষুধ কিনে দিয়েছে,", seq(give("rafiq", "salma", "money", "none"), walk("rafiq", { near: "maa", gap: 250 }))),
       N("আর নতুন ঘর তোলার স্বপ্ন দেখিয়েছে।", give("rafiq", "maa", "bag", "none"), g("rafiq", "open", 70), emo("rafiq", "happy"), emo("maa", "happy")),
       wait(10),
     ],

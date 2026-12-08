@@ -222,6 +222,7 @@ export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, ha
         )}
 
         <AbsoluteFill style={{ background: `radial-gradient(ellipse at 45% 45%, ${scene.grade.warm} 0%, rgba(0,0,0,0) 55%, rgba(43,24,52,${scene.grade.dark}) 100%)`, mixBlendMode: "multiply" }} />
+        {tl.story.grade?.tint && <AbsoluteFill style={{ background: tl.story.grade.tint, mixBlendMode: "multiply" }} />}
         {grain && (
           <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.08, mixBlendMode: "multiply" }}>
             <rect width={W} height={H} filter="url(#grain-f)" />

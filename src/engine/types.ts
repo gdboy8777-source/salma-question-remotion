@@ -241,7 +241,7 @@ export interface Story {
   roles: RoleSlot[];
   beats: Action[];
   lab?: { test: number; title: string };
-  grade?: { warm: string; dark: number };
+  grade?: { warm: string; dark: number; tint?: string };
 }
 
 export interface CastMember {
